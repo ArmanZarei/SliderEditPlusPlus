@@ -1,0 +1,3 @@
+# SliderEdit++
+
+Coming soon...
