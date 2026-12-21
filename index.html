@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>SliderEdit++: Improved Slider Trajectories in Instruction-Based Image Editing</title>
+  <meta name="description" content="SliderEdit++ regularizes the full editing trajectory of instruction-based image editing sliders for smooth, monotonic and disentangled continuous control. ICLR 2027.">
+  <meta property="og:title" content="SliderEdit++: Improved Slider Trajectories in Instruction-Based Image Editing">
+  <meta property="og:url" content="https://armanzarei.github.io/SliderEditPlusPlus">
+  <meta property="og:description" content="Smooth, monotonic and disentangled sliders for instruction-based image editing. ICLR 2027.">
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="stylesheet" href="./static/css/interactive_slider.css">
+  <link rel="stylesheet" href="./static/css/sliderpp.css">
+  <link rel="icon" type="image/x-icon" href="static/images/favicon.ico">
+
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/data.js"></script>
+  <script src="./static/js/sliders.js"></script>
+
+  <script>
+    MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            // shrink display equations that don't fit their box (instead of scrolling)
+            function fit() {
+              document.querySelectorAll('mjx-container[display="true"]').forEach(function (c) {
+                c.style.fontSize = '';
+                const avail = c.clientWidth, need = c.scrollWidth;
+                if (need > avail + 1) c.style.fontSize = Math.max(55, Math.floor(100 * avail / need) - 1) + '%';
+              });
+            }
+            fit();
+            let t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(fit, 100); });
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+
+<!-- ============================== Header ============================== -->
+<section class="hero banner">
+  <div class="hero-body" style="padding-bottom: 1rem;">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-2 publication-title">SliderEdit++: Improved Slider Trajectories<br>in Instruction-Based Image Editing</h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><a href="https://armanzarei.github.io/">Arman Zarei</a><sup>1,2</sup>,</span>
+            <span class="author-block"><a href="https://sayannag.github.io/">Sayan Nag</a><sup>1</sup>,</span>
+            <span class="author-block"><a href="https://bryanwang.me/">Bryan Wang</a><sup>1</sup>,</span>
+            <span class="author-block"><a href="https://scholar.google.com/citations?user=kz2aIc8AAAAJ&hl=en">Franck Dernoncourt</a><sup>1</sup>,</span>
+            <span class="author-block"><a href="https://scholar.google.com/citations?user=nO-We6sAAAAJ&hl=en">Varun Manjunatha</a><sup>1</sup>,</span>
+            <br>
+            <span class="author-block"><a href="https://scholar.google.com/citations?user=FKFcDfIAAAAJ">Nedim Lipka</a><sup>1</sup>,</span>
+            <span class="author-block"><a href="https://www.cs.umd.edu/~sfeizi/">Soheil Feizi</a><sup>2</sup>,</span>
+            <span class="author-block"><a href="https://samyadeepbasu.github.io">Samyadeep Basu</a><sup>1</sup></span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <sup>1</sup><span class="author-block" style="margin-right: 25px;">Adobe Research</span>
+            <sup>2</sup><span class="author-block">University of Maryland</span>
+          </div>
+
+          <div class="is-size-5 publication-venue mt-2">ICLR 2027</div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="#" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="ai ai-arxiv"></i></span><span>arXiv</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a class="external-link button is-normal is-rounded is-dark pp-soon" aria-disabled="true">
+                  <span class="icon"><i class="fab fa-github"></i></span><span>Code (Coming Soon)</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a class="external-link button is-normal is-rounded is-dark pp-soon" aria-disabled="true">
+                  <span class="icon"><i class="fas fa-database"></i></span><span>Benchmark (Coming Soon)</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#bibtex" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="ai ai-obp"></i></span><span>BibTeX</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== Interactive teaser ============================== -->
+<section class="interactive-slider-section pp-teaser-section">
+  <div class="container">
+    <div class="pp-teaser-head">
+      <span class="pp-eyebrow"><i class="fas fa-sliders-h"></i> Interactive demo</span>
+      <h2 class="pp-teaser-title">One instruction, one continuous slider</h2>
+      <p class="pp-teaser-sub">Each example is a single text instruction turned into a smooth control over edit strength.
+        Grab any slider to take over.</p>
+    </div>
+    <div id="teaserSliders"></div>
+  </div>
+</section>
+
+<!-- ============================== Abstract ============================== -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Slider-based control aims to give users continuous, fine-grained control over the intensity of individual
+            edits in instruction-based image editing. However, existing approaches fail to deliver reliable continuous
+            controllability: traversing a slider can produce abrupt visual jumps and non-monotonic changes, while
+            jointly controlled sliders can interfere with one another. To systematically study these limitations, we
+            introduce <i>SlideBench</i>, a comprehensive benchmark for continuous image editing spanning diverse editing
+            categories and equipped with a unified suite of metrics quantifying monotonic progression, perceptual
+            continuity, and inter-slider disentanglement. Building on these observations, we propose
+            <b>SliderEdit++</b>, which explicitly regularizes the intermediate editing trajectory rather than
+            supervising only its endpoints. Our method combines velocity- and semantic-space trajectory regularization
+            with spectral control to encourage smooth, predictable slider traversal, together with a disentanglement
+            objective that reduces interference between independently controlled edits. On SlideBench, SliderEdit++
+            achieves state-of-the-art performance, improving the overall score by <b>18.5%</b> relative to the
+            strongest baseline. At the same time, using a few-step editing backbone makes our method approximately
+            <b>3&times; to 20&times; faster</b> than existing slider-based approaches, enabling substantially more
+            responsive interactive editing.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== Method ============================== -->
+<section class="section pp-alt">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Method</h2>
+
+    <div class="content has-text-centered">
+      <img src="./static/images/method.jpg" alt="SliderEdit++ training pipeline" class="pp-figure" width="100%">
+      <p class="pp-caption"><b>Overall pipeline of SliderEdit++.</b> On top of the Partial Prompt Suppression
+        objective, we regularize the slider trajectory at intermediate strengths in both velocity space and
+        DINOv2 semantic feature space.</p>
+    </div>
+
+    <div class="content has-text-justified">
+      <p>
+        <b>Why sliders jump.</b> SliderEdit learns a low-rank adapter $\Delta W^\ell = B^\ell A^\ell$ whose scale
+        $\alpha$ acts as the slider: $\alpha = 0$ keeps the base model's edit, while $\alpha = 1$ is trained with the
+        Partial Prompt Suppression (PPS) loss to reproduce the <i>unedited</i> prediction,
+        \[
+          \mathcal{L}_{\text{PPS}} = \mathbb{E}_{Z_t,t}\big\| \epsilon_{M_\theta^{1}}(Z_t, X, P) - \epsilon(Z_t, X, P_\emptyset) \big\|^2 .
+        \]
+        This objective only anchors the <i>endpoints</i>. Everything in between comes from scaling the LoRA weights,
+        and since $\epsilon_{M_\theta^\alpha}$ is highly non-linear in $\alpha$, the intermediate trajectory is
+        unconstrained: a small move of the slider can cause a disproportionately large, abrupt change in the image.
+        SliderEdit++ adds three complementary regularizers that shape the <i>interior</i> of the trajectory.
+      </p>
+
+      <div class="pp-cards">
+        <div class="pp-card">
+          <div class="pp-card-title"><i class="fas fa-wave-square"></i> Velocity-space midpoint</div>
+          <p>For random strengths $\alpha_1, \alpha_2$ and their midpoint $\alpha_m$, the midpoint prediction should
+            equal the average of its neighbours, the discrete analogue of an affine map $\alpha \mapsto \epsilon_{M_\theta^\alpha}$:</p>
+          <p class="pp-eq">$$\mathcal{L}_{\text{vel}} = \big\| v^{\alpha_m} - \tfrac{1}{2}\big(\mathrm{sg}[v^{\alpha_1}] + \mathrm{sg}[v^{\alpha_2}]\big) \big\|^2$$</p>
+        </div>
+        <div class="pp-card">
+          <div class="pp-card-title"><i class="fas fa-eye"></i> Semantic feature-space</div>
+          <p>Smooth latents are not necessarily smooth to the eye. We apply the same midpoint consistency to DINOv2
+            features $D(\cdot)$ of the one-step clean-image estimates $\hat{X}_0^{\alpha}$:</p>
+          <p class="pp-eq">$$\mathcal{L}_{\text{sem}} = \big\| D(\hat{X}_0^{\alpha_m}) - \tfrac{1}{2}\big(\mathrm{sg}[D(\hat{X}_0^{\alpha_1})] + \mathrm{sg}[D(\hat{X}_0^{\alpha_2})]\big) \big\|^2$$</p>
+        </div>
+        <div class="pp-card">
+          <div class="pp-card-title"><i class="fas fa-compress-arrows-alt"></i> Spectral norm</div>
+          <p>A sharp adapter turns the slider into a hard switch. Instead of early stopping, we bound each layer's
+            effective update directly:</p>
+          <p class="pp-eq">$$\mathcal{L}_{\text{spec}} = \frac{1}{L}\sum_{\ell=1}^{L} \sigma_{\max}\big(\alpha\, B^\ell A^\ell\big)^2$$</p>
+        </div>
+      </div>
+
+      <p>
+        The final objective is
+        \[
+          \mathcal{L} = \mathcal{L}_{\text{PPS}} + \lambda_{\text{vel}}\mathcal{L}_{\text{vel}} + \lambda_{\text{sem}}\mathcal{L}_{\text{sem}} + \lambda_{\text{spec}}\mathcal{L}_{\text{spec}}.
+        \]
+      </p>
+      <p>
+        <b>Disentangling multiple sliders.</b> With a composite prompt $P = \{P_1, \dots, P_K\}$, each instruction
+        gets its own slider through a Selective-Token LoRA. Since all instructions share the same adapter weights and
+        attention mixing, suppressing one instruction can leak into another. We define the effect direction of each
+        slider, $\delta_i = \epsilon_{M_\theta(\mathbf{e}_i)}(Z_t, X, P) - \epsilon_{M_\theta(\mathbf{0})}(Z_t, X, P)$,
+        and push different directions towards orthogonality:
+        \[
+          \mathcal{L}_{\text{dis}} = \mathbb{E}_{a \neq b}\left[ \frac{|\langle \delta_a, \delta_b \rangle|}{\|\delta_a\|\,\|\delta_b\|} \right].
+        \]
+      </p>
+    </div>
+
+    <!-- Algorithm (collapsible) -->
+    <div class="pp-algo-toggle-wrap">
+      <button class="pp-algo-toggle" id="algoToggle" aria-expanded="false" aria-controls="algoPanel">
+        <i class="fas fa-code"></i><span>Show full training algorithm</span><i class="fas fa-chevron-down pp-chev"></i>
+      </button>
+    </div>
+    <div class="pp-algo-panel" id="algoPanel">
+    <div class="pp-algo">
+      <div class="pp-algo-head"><b>Algorithm 1</b> Training SliderEdit++ (SliderEdit in <span class="pp-base">gray</span>, our additions in black)</div>
+      <ol class="pp-algo-body">
+        <li class="pp-base pp-req"><b>Require:</b> $\epsilon(Z, X, P)$: image editing model, $M_\theta$: trainable adapter, $\{(X^{(i)}_\text{orig}, \mathcal{P}^{(i)})\}$: dataset, <span class="pp-new">$\phi$: DINOv2 encoder, $\lambda_\text{vel}, \lambda_\text{sem}, \lambda_\text{spec}, \lambda_\text{dis}$</span></li>
+        <li class="pp-base"><b>for</b> each training step <b>do</b></li>
+        <li class="pp-base pp-i1">$X_\text{orig}, \mathcal{P} = \{\mathcal{P}_1, \ldots, \mathcal{P}_K\} \leftarrow$ sample a data point</li>
+        <li class="pp-base pp-i1">$\varepsilon \sim \mathcal{N}(0, I),\; t \sim \mathcal{U}[0, 1]$</li>
+        <li class="pp-base pp-i1">$Z \leftarrow (1 - t)\,\varepsilon + t\,X_\text{orig}$</li>
+        <li class="pp-base pp-i1">$\mathcal{P}_i \leftarrow$ random target instruction from $\mathcal{P}$ to suppress</li>
+        <li class="pp-base pp-i1">$v^\star \leftarrow \epsilon(Z, X_\text{orig}, \mathcal{P} \setminus \{\mathcal{P}_i\})$</li>
+        <li class="pp-base pp-i1">$\hat{v} \leftarrow \epsilon_{M^{1}_\theta(\mathcal{P}_i)}(Z, X_\text{orig}, \mathcal{P})$</li>
+        <li class="pp-base pp-i1">$\mathcal{L}_\texttt{PPS} = \|\hat{v} - v^\star\|^2$</li>
+        <li class="pp-new pp-i1">$\alpha_1, \alpha_2 \sim \mathcal{U}[0, 1],\; \alpha_m \leftarrow \tfrac{1}{2}(\alpha_1 + \alpha_2)$</li>
+        <li class="pp-new pp-i1">$v^{\alpha} \leftarrow \epsilon_{M^{\alpha}_\theta(\mathcal{P}_i)}(Z, X_\text{orig}, \mathcal{P})$ for $\alpha \in \{\alpha_1, \alpha_2, \alpha_m\}$</li>
+        <li class="pp-new pp-i1">$f^{\alpha} \leftarrow \phi\big(\hat{X}_0(Z, v^{\alpha})\big)$</li>
+        <li class="pp-new pp-i1">$\mathcal{L}_\text{vel} = \big\|v^{\alpha_m} - \tfrac{1}{2}(\mathrm{sg}[v^{\alpha_1}] + \mathrm{sg}[v^{\alpha_2}])\big\|^2$</li>
+        <li class="pp-new pp-i1">$\mathcal{L}_\text{sem} = \big\|f^{\alpha_m} - \tfrac{1}{2}(\mathrm{sg}[f^{\alpha_1}] + \mathrm{sg}[f^{\alpha_2}])\big\|^2$</li>
+        <li class="pp-new pp-i1">$\mathcal{L}_\text{spec} = \frac{1}{L}\sum_{\ell} \sigma_\text{max}(B^\ell A^\ell)^2$</li>
+        <li class="pp-new pp-i1">$\mathcal{L} = \mathcal{L}_\texttt{PPS} + \lambda_\text{vel}\mathcal{L}_\text{vel} + \lambda_\text{sem}\mathcal{L}_\text{sem} + \lambda_\text{spec}\mathcal{L}_\text{spec}$</li>
+        <li class="pp-new pp-i1"><b>if</b> $K \geq 2$ <b>then</b></li>
+        <li class="pp-new pp-i2">$\mathcal{P}_j \leftarrow$ random instruction from $\mathcal{P} \setminus \{\mathcal{P}_i\}$</li>
+        <li class="pp-new pp-i2">$\delta_k \leftarrow \epsilon_{M^{1}_\theta(\mathcal{P}_k)}(Z, X_\text{orig}, \mathcal{P}) - \epsilon(Z, X_\text{orig}, \mathcal{P})$ for $k \in \{i, j\}$</li>
+        <li class="pp-new pp-i2">$\mathcal{L}_\text{dis} = |\langle \delta_i, \delta_j \rangle| \,/\, (\|\delta_i\|\,\|\delta_j\|)$</li>
+        <li class="pp-new pp-i2">$\mathcal{L} \mathrel{+}= \lambda_\text{dis}\mathcal{L}_\text{dis}$</li>
+        <li class="pp-new pp-i1"><b>end if</b></li>
+        <li class="pp-base pp-i1">Update $\theta$ via gradient descent on $\mathcal{L}$</li>
+        <li class="pp-base"><b>end for</b></li>
+      </ol>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== SlideBench ============================== -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">SlideBench Benchmark</h2>
+
+    <div class="pp-figrow">
+      <figure class="pp-figcol" style="flex: 0.345;">
+        <img src="./static/images/pareto.jpg" alt="Performance vs. latency" class="pp-figure">
+        <figcaption class="pp-caption">SliderEdit++ achieves state of the art on SlideBench while being significantly faster.</figcaption>
+      </figure>
+      <figure class="pp-figcol" style="flex: 0.625;">
+        <img src="./static/images/categories.jpg" alt="Per-category comparison" class="pp-figure">
+        <figcaption class="pp-caption">Comparison across SlideBench categories, spanning diverse continuous image editing scenarios.</figcaption>
+      </figure>
+    </div>
+
+    <div class="content has-text-justified">
+      <p>
+        <b>SlideBench</b> is a benchmark for <i>continuous</i> image editing. It is organized into seven high-level
+        categories (<i>Lighting</i>, <i>Composition</i>, <i>Camera</i>, <i>Environment</i>, <i>Character</i>,
+        <i>Style</i> and <i>Object</i>), covering <b>57 fine-grained subcategories</b> with five samples each. Every
+        sample pairs a source image with an instruction that defines a continuous transformation between two semantic
+        endpoints, and each editing axis is instantiated across diverse visual contexts to test generalization.
+      </p>
+      <p>
+        Each slider is scored along complementary axes: <b>Monotonic Progression</b> (do pairwise VLM judges agree that
+        every step applies the edit more strongly than the previous one?), <b>Continuity</b> (are consecutive-frame
+        distances in LPIPS / CLIP / SigLIP / DINOv2 space uniform, weighted by the overall VLM-judged edit strength so
+        that no-op sliders are not rewarded?), and, for multi-slider models, <b>Disentanglement</b> (does moving one
+        slider leave the other attributes unchanged?).
+      </p>
+    </div>
+
+    <div class="pp-table-wrap">
+      <table class="pp-table">
+        <thead>
+          <tr>
+            <th rowspan="2"></th>
+            <th colspan="3" class="pp-group">Monotonic Progression</th>
+            <th colspan="5" class="pp-group">Frame Uniformity &times; VLM Edit Strength</th>
+            <th class="pp-group">Overall</th>
+          </tr>
+          <tr>
+            <th>GPT-5</th><th>Opus-4.8</th><th>Avg</th>
+            <th>LPIPS</th><th>CLIP</th><th>SigLIP</th><th>DINOv2</th><th>Avg</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>KontinuousKontext</td><td><u>0.7073</u></td><td>0.6992</td><td><u>0.7033</u></td><td>0.6223</td><td>0.6626</td><td>0.6630</td><td>0.6585</td><td>0.6516</td><td>0.6774</td></tr>
+          <tr><td>TextSteer</td><td>0.4980</td><td>0.5120</td><td>0.5050</td><td>0.6020</td><td>0.6320</td><td>0.6510</td><td>0.6530</td><td>0.6345</td><td>0.5690</td></tr>
+          <tr><td>SDE-Edit</td><td>0.5363</td><td>0.5820</td><td>0.5591</td><td><u>0.6528</u></td><td>0.6630</td><td>0.6634</td><td>0.6590</td><td>0.6596</td><td>0.6094</td></tr>
+          <tr><td>VeloEdit</td><td>0.6837</td><td><u>0.7098</u></td><td>0.6967</td><td>0.6381</td><td>0.6845</td><td>0.6868</td><td>0.6816</td><td>0.6727</td><td><u>0.6847</u></td></tr>
+          <tr><td>Explicit CFG</td><td>0.6381</td><td>0.6406</td><td>0.6393</td><td>0.6400</td><td>0.6795</td><td>0.6810</td><td>0.6746</td><td>0.6688</td><td>0.6541</td></tr>
+          <tr><td>SliderEdit</td><td>0.6135</td><td>0.6311</td><td>0.6223</td><td>0.6394</td><td><u>0.6925</u></td><td><u>0.6949</u></td><td><u>0.6891</u></td><td><u>0.6790</u></td><td>0.6506</td></tr>
+          <tr class="pp-ours"><td>SliderEdit++ (Ours)</td><td><b>0.7801</b></td><td><b>0.7890</b></td><td><b>0.7845</b></td><td><b>0.8272</b></td><td><b>0.8431</b></td><td><b>0.8443</b></td><td><b>0.8399</b></td><td><b>0.8386</b></td><td><b>0.8116</b></td></tr>
+          <tr class="pp-gain"><td><i>% gain</i></td><td>+10.3%</td><td>+11.2%</td><td>+11.5%</td><td>+26.7%</td><td>+21.7%</td><td>+21.5%</td><td>+21.9%</td><td>+23.5%</td><td>+18.5%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="pp-caption has-text-centered">Comparison on monotonic progression and frame uniformity on SlideBench.
+      Best and second-best results are shown in <b>bold</b> and <u>underline</u>; the last row reports our relative
+      gain over the strongest baseline.</p>
+  </div>
+</section>
+
+<!-- ============================== Results ============================== -->
+<section class="section pp-alt">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Results</h2>
+  </div>
+
+  <div class="container">
+    <h3 class="title is-4 has-text-centered pp-subhead">Single-Instruction Sliders</h3>
+    <div class="pp-tabs" role="tablist" data-tab-group="single">
+      <button class="pp-tab" role="tab" data-tab="tabDemos"><i class="fas fa-magic"></i> More examples</button>
+      <button class="pp-tab" role="tab" data-tab="tabPaper"><i class="far fa-file-alt"></i> From the paper &middot; Fig.&nbsp;12</button>
+    </div>
+    <div id="tabDemos" role="tabpanel">
+      <div id="results1dDemos"></div>
+    </div>
+    <div id="tabPaper" role="tabpanel" hidden>
+      <div id="results1d"></div>
+    </div>
+
+    <h3 class="title is-4 has-text-centered pp-subhead">Multi-Instruction (2D) Sliders</h3>
+    <div id="results2d"></div>
+
+    <h3 class="title is-4 has-text-centered pp-subhead">Region-Based Sliders</h3>
+    <div id="resultsMask"></div>
+  </div>
+</section>
+
+<!-- ============================== BibTeX ============================== -->
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title"><a id="bibtex">BibTeX</a></h2>
+    <pre><code>@article{zarei2026slideredit++,
+  title={SliderEdit++: Improved Slider Trajectories in Instruction-Based Image Editing},
+  author={Zarei, Arman and Nag, Sayan and Wang, Bryan and Dernoncourt, Franck and Manjunatha, Varun and Lipka, Nedim and Feizi, Soheil and Basu, Samyadeep},
+  journal={arXiv preprint arXiv:2610.14253},
+  year={2026}
+}</code></pre>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container has-text-centered is-size-7" style="color:#888;">
+    Website template adapted from <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>.
+  </div>
+</footer>
+
+</body>
+</html>
